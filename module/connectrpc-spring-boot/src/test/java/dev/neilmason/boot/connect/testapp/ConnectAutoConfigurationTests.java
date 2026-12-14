@@ -26,7 +26,8 @@ import io.grpc.health.v1.HealthCheckRequest;
 import io.grpc.health.v1.HealthCheckResponse;
 import io.grpc.protobuf.services.HealthStatusManager;
 import io.micrometer.core.instrument.binder.grpc.ObservationGrpcServerInterceptor;
-import io.micrometer.observation.ObservationRegistry;
+import io.micrometer.observation.tck.TestObservationRegistry;
+import io.micrometer.observation.tck.TestObservationRegistryAssert;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -144,8 +145,8 @@ class ConnectAutoConfigurationTests {
 	static class ObservationRegistryConfiguration {
 
 		@Bean
-		ObservationRegistry observationRegistry() {
-			return ObservationRegistry.create();
+		TestObservationRegistry observationRegistry() {
+			return TestObservationRegistry.create();
 		}
 
 	}
@@ -157,6 +158,9 @@ class ConnectAutoConfigurationTests {
 		@Autowired
 		private ApplicationContext applicationContext;
 
+		@Autowired
+		private TestObservationRegistry observationRegistry;
+
 		@Test
 		void observationInterceptor_isAutoConfiguredAsGlobalInterceptor() {
 			ObservationGrpcServerInterceptor interceptor = this.applicationContext
@@ -166,6 +170,32 @@ class ConnectAutoConfigurationTests {
 					this.applicationContext.getBeanNamesForType(ObservationGrpcServerInterceptor.class)[0],
 					dev.neilmason.connect.GlobalConnectInterceptor.class))
 				.isNotNull();
+		}
+
+		// Not just that the interceptor bean exists and is annotated, but that
+		// ConnectServiceRegistry actually wraps dispatch with it: a real call through
+		// ConnectFilter must produce a completed Micrometer observation.
+		// connectrpc-spring-boot#<fix-issue>: the registry used to be built without the
+		// ApplicationContext, so this interceptor (and any user's own
+		// @GlobalConnectInterceptor bean) was silently never applied.
+		@Test
+		void observationInterceptor_actuallyRunsOnDispatch() {
+			WebTestClient webTestClient = WebTestClient.bindToApplicationContext(this.applicationContext).build();
+
+			SayHelloRequest request = SayHelloRequest.newBuilder().setName("World").build();
+
+			webTestClient.post()
+				.uri("/connect/greet.v1.GreetService/SayHello")
+				.contentType(APPLICATION_PROTO)
+				.bodyValue(request.toByteArray())
+				.exchange()
+				.expectStatus()
+				.isOk();
+
+			TestObservationRegistryAssert.assertThat(this.observationRegistry)
+				.hasObservationWithNameEqualTo("grpc.server")
+				.that()
+				.hasLowCardinalityKeyValueWithKey("rpc.method");
 		}
 
 	}

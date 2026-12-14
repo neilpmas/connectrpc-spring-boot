@@ -50,6 +50,7 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-webflux'
     testImplementation 'com.google.protobuf:protobuf-java'
     testImplementation 'io.grpc:grpc-protobuf'
+    testImplementation 'io.micrometer:micrometer-observation-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
