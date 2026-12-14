@@ -5,6 +5,17 @@ plugins {
 
 description = 'Starter for serving the Connect protocol (connectrpc.com) from existing gRPC service definitions'
 
+java {
+    // No sources of its own, so unlike module/connectrpc-spring-boot there's no build-JDK vs.
+    // bytecode-target split needed here -- but without an explicit toolchain, Gradle stamps this
+    // module's published metadata (org.gradle.jvm.version) with whatever JDK ran the publish,
+    // not with the Java 17 baseline this starter is documented to support. That made the
+    // published 0.2.1 artifact fail dependency resolution for any consumer on JDK 17-23.
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
 dependencies {
     api project(':module:connectrpc-spring-boot')
 }

@@ -15,4 +15,8 @@ message SayHelloResponse {
 
 service GreetService {
   rpc SayHello(SayHelloRequest) returns (SayHelloResponse);
+  // Deliberately always returns every field at its default value, so tests can prove
+  // ConnectTestClient.call() handles the resulting zero-byte proto wire response (the same
+  // shape google.protobuf.Empty, or any "delete"/"ack"-style RPC, always produces).
+  rpc Ack(SayHelloRequest) returns (SayHelloResponse);
 }

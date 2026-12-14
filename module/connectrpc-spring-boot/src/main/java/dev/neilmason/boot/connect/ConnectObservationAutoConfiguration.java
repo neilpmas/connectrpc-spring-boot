@@ -16,6 +16,7 @@
 
 package dev.neilmason.boot.connect;
 
+import dev.neilmason.connect.ConnectServiceRegistry;
 import dev.neilmason.connect.GlobalConnectInterceptor;
 import io.grpc.BindableService;
 import io.micrometer.core.instrument.binder.grpc.GrpcServerObservationConvention;
@@ -39,9 +40,24 @@ import org.springframework.core.annotation.Order;
  *
  * @author Neil Mason
  */
-@AutoConfiguration
+// Spring Boot's AutoConfigurationSorter sorts candidates alphabetically by
+// fully-qualified
+// class name before applying any before/after constraints -- "dev.neilmason..." sorts
+// before "org.springframework.boot.micrometer.observation.autoconfigure..." with no
+// explicit ordering declared, so without afterName below, @ConditionalOnBean(
+// ObservationRegistry.class) is evaluated before Boot's own ObservationAutoConfiguration
+// (a separate module since Spring Boot 4) has registered that bean, and this class backs
+// off silently in any real app that gets ObservationRegistry from Boot's own
+// autoconfiguration rather than a hand-wired bean. afterName (not a hard `after` class
+// reference) avoids forcing a compile dependency on that module, which this library
+// doesn't otherwise need.
+@AutoConfiguration(after = ConnectAutoConfiguration.class,
+		afterName = "org.springframework.boot.micrometer.observation.autoconfigure.ObservationAutoConfiguration")
 @ConditionalOnClass({ BindableService.class, ObservationRegistry.class, ObservationGrpcServerInterceptor.class })
-@ConditionalOnBean(ObservationRegistry.class)
+// ConnectServiceRegistry: see ConnectHealthAutoConfiguration for why gating on it (rather
+// than connect.enabled directly) matters -- without it, this still registered a real
+// ObservationGrpcServerInterceptor bean when Connect dispatch itself was disabled.
+@ConditionalOnBean({ ObservationRegistry.class, ConnectServiceRegistry.class })
 @ConditionalOnProperty(prefix = "connect", name = "observation.enabled", havingValue = "true", matchIfMissing = true)
 public class ConnectObservationAutoConfiguration {
 

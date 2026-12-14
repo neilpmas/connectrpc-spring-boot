@@ -57,6 +57,20 @@ class ConnectTestClientAutoConfigurationTests {
 	}
 
 	@Test
+	void call_handlesAnAllDefaultValuedResponse() {
+		// A proto3 message with every field left at its default -- the same wire shape
+		// google.protobuf.Empty, or any "delete"/"ack"-style RPC, always produces --
+		// serializes to zero bytes. Before this was fixed, call() crashed with
+		// "IllegalStateException: No response body" on exactly this, perfectly valid,
+		// response (reviews/run-B-boot.md #4).
+		SayHelloRequest request = SayHelloRequest.newBuilder().setName("World").build();
+
+		SayHelloResponse response = this.connectTestClient.call(GreetServiceGrpc.getAckMethod(), request);
+
+		assertThat(response).isEqualTo(SayHelloResponse.getDefaultInstance());
+	}
+
+	@Test
 	void call_supportsJsonCodec() {
 		SayHelloRequest request = SayHelloRequest.newBuilder().setName("JSON").build();
 

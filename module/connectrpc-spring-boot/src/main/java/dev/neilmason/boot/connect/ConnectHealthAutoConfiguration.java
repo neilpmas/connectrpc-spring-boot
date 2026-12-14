@@ -16,10 +16,12 @@
 
 package dev.neilmason.boot.connect;
 
+import dev.neilmason.connect.ConnectServiceRegistry;
 import io.grpc.BindableService;
 import io.grpc.protobuf.services.HealthStatusManager;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -32,8 +34,16 @@ import org.springframework.context.annotation.Bean;
  *
  * @author Neil Mason
  */
-@AutoConfiguration
+@AutoConfiguration(after = ConnectAutoConfiguration.class)
 @ConditionalOnClass({ BindableService.class, HealthStatusManager.class })
+// Without this, connect.enabled=false (or a non-reactive-web app, or BindableService
+// missing from the classpath) still registered a real grpc.health.v1.Health
+// BindableService bean -- useless on its own without
+// ConnectServiceRegistry/ConnectFilter,
+// but visible to anything else in the context that collects List<BindableService> (e.g. a
+// co-located native spring-grpc server), which contradicts connect.enabled's own doc
+// comment ("whether to serve the Connect protocol at all").
+@ConditionalOnBean(ConnectServiceRegistry.class)
 @ConditionalOnProperty(prefix = "connect", name = "health.enabled", havingValue = "true", matchIfMissing = true)
 public class ConnectHealthAutoConfiguration {
 

@@ -115,8 +115,13 @@ public class ConnectTestClient {
 			.expectBody(byte[].class)
 			.returnResult()
 			.getResponseBody();
-		Assert.state(responseBytes != null, "No response body");
-		return unmarshalResponse(method, responseBytes, codec);
+		// WebTestClient's byte[] extractor returns null for a 200 OK with a zero-length
+		// body -- which is exactly how a proto3 message with every field left at its
+		// default (including google.protobuf.Empty, which always serializes to zero
+		// bytes) is encoded on the wire. That's a legitimate, successful response, not a
+		// marshalling failure, so it's treated the same as an empty array rather than
+		// rejected.
+		return unmarshalResponse(method, (responseBytes != null) ? responseBytes : new byte[0], codec);
 	}
 
 	/**

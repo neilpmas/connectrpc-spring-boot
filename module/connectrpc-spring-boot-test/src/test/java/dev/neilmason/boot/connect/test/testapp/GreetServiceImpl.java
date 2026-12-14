@@ -32,4 +32,10 @@ public class GreetServiceImpl extends GreetServiceGrpc.GreetServiceImplBase {
 		responseObserver.onCompleted();
 	}
 
+	@Override
+	public void ack(SayHelloRequest request, StreamObserver<SayHelloResponse> responseObserver) {
+		responseObserver.onNext(SayHelloResponse.getDefaultInstance());
+		responseObserver.onCompleted();
+	}
+
 }

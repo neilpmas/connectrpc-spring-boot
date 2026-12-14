@@ -1,0 +1,16 @@
+{
+  "properties": [
+    {
+      "name": "connect.health.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to expose the grpc.health.v1.Health service over Connect.",
+      "defaultValue": true
+    },
+    {
+      "name": "connect.observation.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to instrument Connect protocol dispatch with Micrometer.",
+      "defaultValue": true
+    }
+  ]
+}

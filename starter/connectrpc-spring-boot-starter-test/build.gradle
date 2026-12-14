@@ -5,6 +5,13 @@ plugins {
 
 description = 'Starter for testing connectrpc-spring-boot applications'
 
+java {
+    // See starter/connectrpc-spring-boot-starter/build.gradle for why this is needed.
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
 dependencies {
     api project(':module:connectrpc-spring-boot-test')
 }
