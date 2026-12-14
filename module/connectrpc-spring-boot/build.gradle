@@ -11,6 +11,19 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(24)
     }
+    // Gradle's own sanctioned way to publish an optional dependency in the Maven POM
+    // (<optional>true</optional>): a plain `implementation` dependency is always
+    // non-optional once published, which is what let micrometer-core/grpc-services defeat
+    // their own @ConditionalOnClass guards and contradict the docs' "add this yourself"
+    // instructions (connectrpc-spring-boot-starter reviews/run-B-boot.md #8). Consumers who
+    // want health/observation still just add the dependency directly, exactly as documented
+    // -- this only fixes what the POM says about it.
+    registerFeature('health') {
+        usingSourceSet(sourceSets.main)
+    }
+    registerFeature('observation') {
+        usingSourceSet(sourceSets.main)
+    }
 }
 
 // Matches Spring Boot's own RUNTIME_JAVA_VERSION baseline (JavaConventions.java in the
@@ -19,6 +32,13 @@ java {
 // becomes the release target too, producing artifacts unusable below Java 24.
 compileJava {
     options.release = 17
+    // spring-boot-configuration-processor reads META-INF/additional-spring-configuration-
+    // metadata.json (src/main/resources) from the annotation processor's classpath -- which
+    // Gradle, unlike Maven, doesn't put there by default (processResources is a separate
+    // task from compileJava). Without this, the hand-written connect.health.enabled/
+    // connect.observation.enabled entries in that file are silently dropped from the merged
+    // spring-configuration-metadata.json instead of being merged into it.
+    inputs.files(tasks.named('processResources'))
 }
 
 dependencyManagement {
@@ -36,8 +56,8 @@ dependencies {
     // to read (unlike the GitHub Packages stopgap this replaces).
     api 'dev.neilmason:connectrpc-spring-core:0.1.2'
     implementation 'org.springframework.boot:spring-boot-autoconfigure'
-    implementation 'io.micrometer:micrometer-core'
-    implementation 'io.grpc:grpc-services'
+    healthImplementation 'io.grpc:grpc-services'
+    observationImplementation 'io.micrometer:micrometer-core'
 
     // Generates META-INF/spring-configuration-metadata.json for ConnectProperties at compile
     // time -- without it, IDEs have no way to know connect.* keys are real, so every one of
@@ -50,7 +70,14 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-webflux'
     testImplementation 'com.google.protobuf:protobuf-java'
     testImplementation 'io.grpc:grpc-protobuf'
+    testImplementation 'io.grpc:grpc-services'
+    testImplementation 'io.micrometer:micrometer-core'
     testImplementation 'io.micrometer:micrometer-observation-test'
+    // Boot's own real autoconfiguration for ObservationRegistry -- exercised by
+    // ConnectObservationAutoConfigurationOrderingTests, which needs the genuine bean Boot
+    // wires up (not the hand-declared one every other test here uses) to prove ordering
+    // against it actually works.
+    testImplementation 'org.springframework.boot:spring-boot-micrometer-observation'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

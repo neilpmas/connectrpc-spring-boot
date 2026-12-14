@@ -139,6 +139,20 @@ class ConnectAutoConfigurationTests {
 			assertThat(this.applicationContext.getBeanNamesForType(ConnectServiceRegistry.class)).isEmpty();
 		}
 
+		// Before ConnectHealthAutoConfiguration/ConnectObservationAutoConfiguration gated
+		// on ConnectServiceRegistry (reviews/run-B-boot.md #2), connect.enabled=false
+		// still
+		// registered a real grpc.health.v1.Health BindableService and an
+		// ObservationGrpcServerInterceptor -- neither does anything useful without
+		// ConnectFilter, but the BindableService bean is visible to anything else in the
+		// context that collects List<BindableService> (e.g. a co-located native
+		// spring-grpc server), contradicting connect.enabled's own doc comment.
+		@Test
+		void whenDisabled_noHealthOrObservationBeansAreRegistered() {
+			assertThat(this.applicationContext.getBeanNamesForType(HealthStatusManager.class)).isEmpty();
+			assertThat(this.applicationContext.getBeanNamesForType(ObservationGrpcServerInterceptor.class)).isEmpty();
+		}
+
 	}
 
 	@Configuration
