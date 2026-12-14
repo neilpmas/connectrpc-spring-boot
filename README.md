@@ -2,9 +2,11 @@
 
 [![CI](https://github.com/neilpmas/connectrpc-spring-boot/actions/workflows/ci.yml/badge.svg)](https://github.com/neilpmas/connectrpc-spring-boot/actions/workflows/ci.yml)
 
-Spring Boot autoconfiguration for [`connectrpc-spring`](https://github.com/neilpmas/connectrpc-spring): add one starter dependency to an existing Spring Boot gRPC application and every `BindableService` bean becomes callable over the [Connect protocol](https://connectrpc.com) — plain HTTP, JSON or proto, no gRPC-Web proxy, no code changes to the service itself.
+Spring Boot autoconfiguration for [`connectrpc-spring`](https://github.com/neilpmas/connectrpc-spring): add one starter dependency to an existing **reactive (WebFlux)** Spring Boot gRPC application and every `BindableService` bean becomes callable over the [Connect protocol](https://connectrpc.com) — plain HTTP, JSON or proto, no gRPC-Web proxy, no code changes to the service itself. Requires Spring WebFlux; the autoconfiguration does not activate under a servlet (Spring MVC) application. Currently serves unary RPCs only — see [System Requirements](https://neilpmas.github.io/connectrpc-spring/system-requirements.html) for the full scope.
 
 Autoconfigures the Connect dispatch filter, `@GlobalConnectInterceptor` discovery, Micrometer observability, and the standard gRPC health service, mirroring [`spring-grpc`](https://github.com/spring-projects/spring-grpc)'s own module/starter split.
+
+Full documentation: [neilpmas.github.io/connectrpc-spring](https://neilpmas.github.io/connectrpc-spring/).
 
 ## Install
 
