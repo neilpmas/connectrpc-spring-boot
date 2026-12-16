@@ -1,6 +1,7 @@
 # connectrpc-spring-boot
 
 [![CI](https://github.com/neilpmas/connectrpc-spring-boot/actions/workflows/ci.yml/badge.svg)](https://github.com/neilpmas/connectrpc-spring-boot/actions/workflows/ci.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/dev.neilmason/connectrpc-spring-boot-starter)](https://central.sonatype.com/artifact/dev.neilmason/connectrpc-spring-boot-starter)
 
 Spring Boot autoconfiguration for [`connectrpc-spring`](https://github.com/neilpmas/connectrpc-spring): add one starter dependency to an existing **reactive (WebFlux)** Spring Boot gRPC application and every `BindableService` bean becomes callable over the [Connect protocol](https://connectrpc.com) — plain HTTP, JSON or proto, no gRPC-Web proxy, no code changes to the service itself. Requires Spring WebFlux; the autoconfiguration does not activate under a servlet (Spring MVC) application. Currently serves unary RPCs only — see [System Requirements](https://neilpmas.github.io/connectrpc-spring/system-requirements.html) for the full scope.
 
@@ -12,7 +13,7 @@ Full documentation: [neilpmas.github.io/connectrpc-spring](https://neilpmas.gith
 
 ```groovy
 dependencies {
-    implementation 'dev.neilmason:connectrpc-spring-boot-starter:0.2.1'
+    implementation 'dev.neilmason:connectrpc-spring-boot-starter:0.3.0'
 }
 ```
 
