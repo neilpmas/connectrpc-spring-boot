@@ -20,7 +20,9 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '24'
-          cache: 'gradle'
+          # No `cache: 'gradle'` here: setup-gradle below caches Gradle's downloads, and skips
+          # its restore if setup-java has already populated ~/.gradle. JDK caching stays on.
+          cache-jdk: true
 
       - uses: gradle/actions/setup-gradle@v6
 
